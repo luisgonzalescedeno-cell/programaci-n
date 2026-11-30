@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cuestionario de JavaScript - Paso a Paso</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f0f4f8;
+      color: #1e293b;
+      line-height: 1.6;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 90vh;
+    }
+    .container {
+      width: 100%;
+      max-width: 750px;
+      background: #ffffff;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 12px;
+      margin-bottom: 20px;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 1.4rem;
+      color: #0f172a;
+    }
+    .progress-badge {
+      background-color: #e0e7ff;
+      color: #3730a3;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-weight: bold;
+      font-size: 0.9rem;
+    }
+    .progress-bar-container {
+      width: 100%;
+      height: 8px;
+      background-color: #e2e8f0;
+      border-radius: 4px;
+      margin-bottom: 25px;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      background-color: #2563eb;
+      width: 10%;
+      transition: width 0.3s ease;
+    }
+    .question-title {
+      font-weight: bold;
+      font-size: 1.15rem;
+      margin-bottom: 15px;
+      color: #0f172a;
+    }
+    pre {
+      background-color: #1e293b;
+      color: #f8fafc;
+      padding: 14px;
+      border-radius: 6px;
+      overflow-x: auto;
+      font-family: Consolas, monospace;
+      margin-bottom: 15px;
+    }
+    .match-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+    .match-label {
+      font-weight: 600;
+      min-width: 190px;
+      font-family: Consolas, monospace;
+    }
+    select {
+      flex: 1;
+      padding: 9px 12px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      font-size: 0.95rem;
+      background-color: #fff;
+    }
+    .radio-option {
+      display: block;
+      margin-bottom: 10px;
+      padding: 12px 15px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.15s;
+    }
+    .radio-option:hover {
+      background-color: #eff6ff;
+      border-color: #93c5fd;
+    }
+    .feedback {
+      margin-top: 18px;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-weight: 500;
+      display: none;
+    }
+    .correct {
+      background-color: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+      display: block;
+    }
+    .incorrect {
+      background-color: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+      display: block;
+    }
+    .actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-top: 25px;
+    }
+    button {
+      padding: 11px 22px;
+      font-size: 1rem;
+      font-weight: bold;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+    .btn-check {
+      background-color: #2563eb;
+      color: white;
+    }
+    .btn-check:hover {
+      background-color: #1d4ed8;
+    }
+    .btn-next {
+      background-color: #059669;
+      color: white;
+      display: none;
+    }
+    .btn-next:hover {
+      background-color: #047857;
+    }
+    .btn-restart {
+      background-color: #2563eb;
+      color: white;
+      margin-top: 15px;
+    }
+    .result-screen {
+      text-align: center;
+      padding: 20px 0;
+    }
+    .score-circle {
+      font-size: 2rem;
+      font-weight: bold;
+      color: #1d4ed8;
+      background: #eff6ff;
+      border: 3px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 20px;
+      margin: 20px auto;
+      max-width: 300px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h1>Cuestionario de JavaScript</h1>
+    <span class="progress-badge" id="progress-text">Pregunta 1 de 10</span>
+  </div>
+
+  <div class="progress-bar-container">
+    <div class="progress-bar" id="progress-bar"></div>
+  </div>
+
+  <div id="quiz-area"></div>
+</div>
+
+<script>
+  const preguntas = [
+    {
+      tipo: "relacionar",
+      titulo: "1. Relacione cada concepto de JavaScript con su descripción correspondiente.",
+      opciones: [
+        { valor: "var", texto: "Palabra reservada utilizada para declarar variables." },
+        { valor: "js", texto: "Tecnología que permite la interacción con el usuario en una página web." },
+        { valor: "file", texto: "Archivo externo recomendado para incluir código JavaScript." },
+        { valor: "let", texto: "Declara variables con alcance de bloque." }
+      ],
+      pares: [
+        { etiqueta: "let", correcta: "let" },
+        { etiqueta: "var", correcta: "var" },
+        { etiqueta: "Archivo .js", correcta: "file" },
+        { etiqueta: "JavaScript", correcta: "js" }
+      ],
+      explicacionError: "let (alcance de bloque), var (declarar variables), Archivo .js (archivo externo), JavaScript (interacción con el usuario)."
+    },
+    {
+      tipo: "relacionar",
+      titulo: "2. Relacione cada método u objeto de Window con su función.",
+      opciones: [
+        { valor: "confirm", texto: "Muestra un mensaje que solicita confirmación." },
+        { valor: "prompt", texto: "Solicita información al usuario mediante una línea de edición." },
+        { valor: "location", texto: "Contiene la URL de la página actualmente cargada." },
+        { valor: "alert", texto: "Presenta un mensaje en el navegador." }
+      ],
+      pares: [
+        { etiqueta: "prompt(msg)", correcta: "prompt" },
+        { etiqueta: "alert(msg)", correcta: "alert" },
+        { etiqueta: "location", correcta: "location" },
+        { etiqueta: "confirm(msg)", correcta: "confirm" }
+      ],
+      explicacionError: "prompt (solicita info), alert (presenta mensaje), location (contiene URL), confirm (solicita confirmación)."
+    },
+    {
+      tipo: "relacionar",
+      titulo: "3. Relacione cada evento con la acción que lo produce.",
+      opciones: [
+        { valor: "dblclick", texto: "Se produce cuando el usuario realiza un doble clic." },
+        { valor: "click", texto: "Se produce cuando el usuario realiza un clic sobre un elemento." },
+        { valor: "mouseout", texto: "Se produce cuando el cursor deja de estar sobre un elemento." },
+        { valor: "submit", texto: "Evento que ejecuta código JavaScript al enviar un formulario." },
+        { valor: "mouseover", texto: "Se produce cuando el cursor pasa por encima de un elemento." },
+        { valor: "keydown", texto: "Evento que se produce cuando se pulsa una tecla." }
+      ],
+      pares: [
+        { etiqueta: "onmouseover", correcta: "mouseover" },
+        { etiqueta: "onclick", correcta: "click" },
+        { etiqueta: "onkeydown", correcta: "keydown" },
+        { etiqueta: "onsubmit", correcta: "submit" },
+        { etiqueta: "onmouseout", correcta: "mouseout" },
+        { etiqueta: "ondblclick", correcta: "dblclick" }
+      ],
+      explicacionError: "onmouseover (pasa encima), onclick (un clic), onkeydown (pulsa tecla), onsubmit (enviar formulario), onmouseout (sale cursor), ondblclick (doble clic)."
+    },
+    {
+      tipo: "relacionar",
+      titulo: "4. Relacione cada propiedad o método del DOM con su función.",
+      opciones: [
+        { valor: "getid", texto: "Busca un elemento del documento por su identificador." },
+        { valor: "innerhtml", texto: "Permite obtener o cambiar el contenido HTML de un elemento." },
+        { valor: "query", texto: "Devuelve el primer elemento que coincide con un selector." },
+        { valor: "text", texto: "Permite obtener o cambiar el contenido de texto, incluso de elementos ocultos." },
+        { valor: "remove", texto: "Permite eliminar un elemento del documento." }
+      ],
+      pares: [
+        { etiqueta: "remove()", correcta: "remove" },
+        { etiqueta: "innerHTML", correcta: "innerhtml" },
+        { etiqueta: "document.getElementById()", correcta: "getid" },
+        { etiqueta: "document.querySelector()", correcta: "query" },
+        { etiqueta: "textContent", correcta: "text" }
+      ],
+      explicacionError: "remove() (elimina), innerHTML (contenido HTML), getElementById() (por ID), querySelector() (primer selector), textContent (contenido de texto)."
+    },
+    {
+      tipo: "relacionar",
+      titulo: "5. Relacione cada concepto con su descripción.",
+      opciones: [
+        { valor: "fetch", texto: "Función de JavaScript utilizada para realizar solicitudes HTTP." },
+        { valor: "lambda", texto: "Función anónima que permite escribir instrucciones de forma concisa." },
+        { valor: "api", texto: "Conjunto de reglas y herramientas que permite la comunicación entre sistemas." },
+        { valor: "post", texto: "Solicitud utilizada para enviar datos." },
+        { valor: "get", texto: "Solicitud utilizada para recibir datos." }
+      ],
+      pares: [
+        { etiqueta: "POST Request", correcta: "post" },
+        { etiqueta: "API", correcta: "api" },
+        { etiqueta: "GET Request", correcta: "get" },
+        { etiqueta: "fetch()", correcta: "fetch" },
+        { etiqueta: "Función lambda", correcta: "lambda" }
+      ],
+      explicacionError: "POST (enviar datos), API (reglas de comunicación), GET (recibir datos), fetch() (solicitudes HTTP), Función lambda (función anónima concisa)."
+    },
+    {
+      tipo: "opcion",
+      titulo: '6. Una caja de texto tiene el identificador "nombre". ¿Qué código permite obtener el texto ingresado por el usuario?',
+      opciones: [
+        { valor: "a", texto: 'a. <code>document.getElementById("nombre").innerText;</code>' },
+        { valor: "b", texto: 'b. <code>document.getElementById("nombre").value;</code>' },
+        { valor: "c", texto: 'c. <code>document.querySelector("nombre").style;</code>' },
+        { valor: "d", texto: 'd. <code>document.getElementById("nombre").textContent;</code>' }
+      ],
+      correcta: "b",
+      explicacion: 'La propiedad .value obtiene el texto ingresado dentro de un campo de formulario (<input>).'
+    },
+    {
+      tipo: "opcion",
+      titulo: "7. ¿Cuál de las siguientes opciones representa una función lambda o función flecha en JavaScript?",
+      opciones: [
+        { valor: "a", texto: 'a. <code>var saludar = function() { alert("Hola"); };</code>' },
+        { valor: "b", texto: 'b. <code>function saludar() { alert("Hola"); }</code>' },
+        { valor: "c", texto: 'c. <code>() => { alert("Hola"); }</code>' },
+        { valor: "d", texto: 'd. <code>alert("Hola");</code>' }
+      ],
+      correcta: "c",
+      explicacion: "() => { ... } es la sintaxis de función flecha (lambda) en JavaScript."
+    },
+    {
+      tipo: "opcion",
+      titulo: "8. ¿Qué elemento obtiene el siguiente código JavaScript?",
+      codigo: 'document.querySelector(".miClase");',
+      opciones: [
+        { valor: "a", texto: "a. Todos los elementos que tienen el identificador miClase." },
+        { valor: "b", texto: "b. Todos los elementos que tienen la etiqueta miClase." },
+        { valor: "c", texto: "c. El primer elemento que coincide con la clase miClase." },
+        { valor: "d", texto: "d. El primer elemento HTML de la página." }
+      ],
+      correcta: "c",
+      explicacion: "querySelector() devuelve el primer elemento que coincide con el selector de clase (.miClase)."
+    },
+    {
+      tipo: "opcion",
+      titulo: "9. ¿Qué mensaje muestra el siguiente código al hacer clic en el botón?",
+      codigo: 'document.querySelector("#btn").onclick = () => alert("Bienvenido");',
+      opciones: [
+        { valor: "a", texto: "a. Genera un error porque las funciones flecha no permiten eventos" },
+        { valor: "b", texto: "b. No muestra ningún mensaje" },
+        { valor: "c", texto: "c. Adiós" },
+        { valor: "d", texto: "d. Bienvenido" }
+      ],
+      correcta: "d",
+      explicacion: 'Al hacer clic en #btn se ejecuta la función flecha que lanza alert("Bienvenido").'
+    },
+    {
+      tipo: "opcion",
+      titulo: '10. ¿Qué valor se asigna al elemento con id "resultado"?',
+      codigo: 'document.getElementById("resultado").innerText = "JavaScript";',
+      opciones: [
+        { valor: "a", texto: "a. Se cambia el color del elemento a JavaScript." },
+        { valor: "b", texto: "b. Se elimina el elemento resultado." },
+        { valor: "c", texto: "c. Se crea un nuevo elemento llamado JavaScript." },
+        { valor: "d", texto: "d. Se muestra el texto JavaScript dentro del elemento." }
+      ],
+      correcta: "d",
+      explicacion: 'innerText asigna el texto "JavaScript" dentro del elemento con id "resultado".'
+    }
+  ];
+
+  let indiceActual = 0;
+  let puntaje = 0;
+
+  function renderizarPregunta() {
+    const p = preguntas[indiceActual];
+    const quizArea = document.getElementById("quiz-area");
+    const progressText = document.getElementById("progress-text");
+    const progressBar = document.getElementById("progress-bar");
+
+    progressText.textContent = `Pregunta ${indiceActual + 1} de ${preguntas.length}`;
+    progressBar.style.width = `${((indiceActual + 1) / preguntas.length) * 100}%`;
+
+    let html = `<div class="question-title">${p.titulo}</div>`;
+
+    if (p.codigo) {
+      html += `<pre>${p.codigo}</pre>`;
+    }
+
+    if (p.tipo === "relacionar") {
+      p.pares.forEach((par, idx) => {
+        html += `
+          <div class="match-row">
+            <span class="match-label">${par.etiqueta}</span>
+            <select id="select-${idx}">
+              <option value="">Elegir...</option>
+              ${p.opciones.map(op => `<option value="${op.valor}">${op.texto}</option>`).join("")}
+            </select>
+          </div>
+        `;
+      });
+    } else if (p.tipo === "opcion") {
+      p.opciones.forEach(op => {
+        html += `
+          <label class="radio-option">
+            <input type="radio" name="respuesta" value="${op.valor}"> ${op.texto}
+          </label>
+        `;
+      });
+    }
+
+    html += `
+      <div class="feedback" id="feedback"></div>
+      <div class="actions">
+        <button type="button" class="btn-check" id="btn-check" onclick="verificarRespuesta()">Comprobar respuesta</button>
+        <button type="button" class="btn-next" id="btn-next" onclick="siguientePregunta()">
+          ${indiceActual === preguntas.length - 1 ? "Ver resultado final" : "Siguiente pregunta →"}
+        </button>
+      </div>
+    `;
+
+    quizArea.innerHTML = html;
+  }
+
+  function verificarRespuesta() {
+    const p = preguntas[indiceActual];
+    const feedback = document.getElementById("feedback");
+    const btnCheck = document.getElementById("btn-check");
+    const btnNext = document.getElementById("btn-next");
+    let esCorrecta = false;
+
+    if (p.tipo === "relacionar") {
+      esCorrecta = true;
+      for (let i = 0; i < p.pares.length; i++) {
+        const select = document.getElementById(`select-${i}`);
+        if (select.value !== p.pares[i].correcta) {
+          esCorrecta = false;
+        }
+        select.disabled = true;
+      }
+
+      if (esCorrecta) {
+        puntaje++;
+        feedback.className = "feedback correct";
+        feedback.textContent = "✓ ¡Correcto! Todas las relaciones son exactas.";
+      } else {
+        feedback.className = "feedback incorrect";
+        feedback.textContent = `✗ Incorrecto. Respuestas correctas: ${p.explicacionError}`;
+      }
+    } else if (p.tipo === "opcion") {
+      const seleccionada = document.querySelector('input[name="respuesta"]:checked');
+      if (!seleccionada) {
+        alert("Por favor, selecciona una opción antes de comprobar.");
+        return;
+      }
+
+      document.querySelectorAll('input[name="respuesta"]').forEach(r => r.disabled = true);
+      esCorrecta = seleccionada.value === p.correcta;
+
+      if (esCorrecta) {
+        puntaje++;
+        feedback.className = "feedback correct";
+        feedback.textContent = `✓ ¡Correcto! ${p.explicacion}`;
+      } else {
+        feedback.className = "feedback incorrect";
+        feedback.textContent = `✗ Incorrecto. La opción correcta era la "${p.correcta}". ${p.explicacion}`;
+      }
+    }
+
+    btnCheck.style.display = "none";
+    btnNext.style.display = "inline-block";
+  }
+
+  function siguientePregunta() {
+    indiceActual++;
+    if (indiceActual < preguntas.length) {
+      renderizarPregunta();
+    } else {
+      mostrarResultadoFinal();
+    }
+  }
+
+  function mostrarResultadoFinal() {
+    document.getElementById("progress-text").textContent = "Completado";
+    const porcentaje = Math.round((puntaje / preguntas.length) * 100);
+
+    document.getElementById("quiz-area").innerHTML = `
+      <div class="result-screen">
+        <h2>¡Cuestionario finalizado!</h2>
+        <div class="score-circle">${puntaje} / ${preguntas.length} (${porcentaje}%)</div>
+        <p>${puntaje >= 7 ? "¡Excelente trabajo!" : "Sigue practicando e inténtalo de nuevo."}</p>
+        <button type="button" class="btn-restart" onclick="reiniciar()">Volver a intentar</button>
+      </div>
+    `;
+  }
+
+  function reiniciar() {
+    indiceActual = 0;
+    puntaje = 0;
+    renderizarPregunta();
+  }
+
+  // Iniciar con la primera pregunta
+  renderizarPregunta();
+</script>
+
+</body>
+</html>
